@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
-  date,
+  timestamp,
   index,
   pgTable,
   smallint,
@@ -17,7 +17,8 @@ export const sessionsTable = pgTable(
   {
     id: uuid().primaryKey().defaultRandom().notNull(),
     name: varchar({ length: 50 }).notNull(),
-    date: date({ mode: "string" }).notNull(),
+    started_at: timestamp({ withTimezone: true,precision: 0 }).notNull(),
+    ended_at: timestamp({ withTimezone: true, precision: 0 }).notNull(),
     rating: smallint().notNull(),
     notes: varchar({ length: 500 }),
 
@@ -35,7 +36,7 @@ export const sessionsTable = pgTable(
       sessionsTableConstraints.sessionsRatingCheck,
       sql`${t.rating} between 1 and 10`,
     ),
-    uniqueIndex("sessions_name_date_unique").on(sql`lower(${t.name})`, t.date),
+    uniqueIndex("sessions_name_unique").on(sql`lower(${t.name})`, t.started_at, t.ended_at),
     index("sessions_sail_id_index").on(t.sailId),
     index("sessions_spot_id_index").on(t.spotId),
   ],
