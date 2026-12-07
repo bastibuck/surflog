@@ -10,8 +10,8 @@ allowBuilds:
 
 catalog:
   "@types/node": ^26.6.11
-  oxlint: ^1.95.0
-  prettier: ^3.10.1
+  oxlint: ^1.96.0
+  prettier: ^3.10.2
   typescript: "^7.0.2"
   zod: ^4.6.7
 
