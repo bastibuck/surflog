@@ -201,7 +201,7 @@ function createSessions(count: number, spotIds: string[], sailIds: string[]) {
       notes: faker.helpers.maybe(faker.lorem.paragraph, {
         probability: 0.1,
       }),
-      startedAt: faker.date.past({ years: 3, refDate: "2026-10-04" }),
+      startedAt: startedAt,
       endedAt: endedAt,
       spotId: faker.helpers.weightedArrayElement(
         spotIds.map((spotId, idx) => ({
