@@ -3,7 +3,8 @@ import { z } from "zod";
 const SessionBaseSchema = z.object({
   id: z.uuid(),
   name: z.string().max(50).nonempty(),
-  date: z.iso.date(),
+  startedAt: z.iso.datetime(),
+  endedAt: z.iso.datetime(),
   rating: z.number().int().min(1).max(10),
   notes: z.string().max(500).nullable(),
   spot: z.string().max(50).nonempty(),
@@ -19,7 +20,8 @@ const SessionBaseSchema = z.object({
 const GetSessionsListResponseSchema = SessionBaseSchema.pick({
   id: true,
   name: true,
-  date: true,
+  startedAt: true,
+  endedAt: true,
 }).array();
 
 const GetSessionResponseSchema = SessionBaseSchema;

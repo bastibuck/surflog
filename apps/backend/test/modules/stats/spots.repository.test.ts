@@ -43,7 +43,8 @@ const createSessionForSpot = async (
 ) => {
   await testDb.insert(sessionsTable).values([
     {
-      date,
+      startedAt: new Date(`${date}T10:00:00Z`),
+      endedAt: new Date(`${date}T11:00:00Z`),
       spotId,
       sailId: SAILS[0].id,
       name: `Session ${currentSessionCount++}`,
@@ -200,7 +201,7 @@ describe("Module: stats", () => {
         ]);
       });
 
-      test("should filter by date correctly", async () => {
+      test("should filter most visited spots by date correctly", async () => {
         const testDb = getTestDb();
 
         await createSessionForSpot(testDb, SPOTS[1].id, { date: "2026-10-10" });

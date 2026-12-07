@@ -32,9 +32,17 @@ const createSailsStatsRepository = (db: FastifyInstance["db"]) => {
               .where(
                 and(
                   filters.from
-                    ? gte(sessionsTable.date, filters.from)
+                    ? gte(
+                        sessionsTable.startedAt,
+                        new Date(filters.from + "T00:00:00Z"),
+                      )
                     : undefined,
-                  filters.to ? lte(sessionsTable.date, filters.to) : undefined,
+                  filters.to
+                    ? lte(
+                        sessionsTable.startedAt,
+                        new Date(filters.to + "T23:59:59Z"),
+                      )
+                    : undefined,
                 ),
               )
               .groupBy(sessionsTable.sailId),
@@ -74,9 +82,17 @@ const createSailsStatsRepository = (db: FastifyInstance["db"]) => {
               .where(
                 and(
                   filters.from
-                    ? gte(sessionsTable.date, filters.from)
+                    ? gte(
+                        sessionsTable.startedAt,
+                        new Date(filters.from + "T00:00:00Z"),
+                      )
                     : undefined,
-                  filters.to ? lte(sessionsTable.date, filters.to) : undefined,
+                  filters.to
+                    ? lte(
+                        sessionsTable.startedAt,
+                        new Date(filters.to + "T23:59:59Z"),
+                      )
+                    : undefined,
                 ),
               )
               .groupBy(sessionsTable.sailId),

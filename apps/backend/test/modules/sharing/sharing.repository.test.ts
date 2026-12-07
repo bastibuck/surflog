@@ -26,7 +26,8 @@ const SPOT = {
 };
 const SESSION = {
   id: "9d411ee6-8c08-45b8-9e42-b29c2723980a",
-  date: "2026-10-12",
+  startedAt: new Date("2026-10-12T10:00:00Z"),
+  endedAt: new Date("2026-10-12T11:00:00Z"),
   spotId: SPOT.id,
   sailId: SAIL.id,
   name: "Super session",
@@ -140,7 +141,14 @@ describe("Module: sharing repository", () => {
     assert.strictEqual(result.data.success, true);
     assert.strictEqual(result.data.data.id, SESSION.id);
     assert.strictEqual(result.data.data.name, SESSION.name);
-    assert.strictEqual(result.data.data.date, SESSION.date);
+    assert.strictEqual(
+      result.data.data.startedAt.toISOString(),
+      SESSION.startedAt.toISOString(),
+    );
+    assert.strictEqual(
+      result.data.data.endedAt.toISOString(),
+      SESSION.endedAt.toISOString(),
+    );
     assert.strictEqual(result.data.data.rating, SESSION.rating);
     assert.strictEqual(result.data.data.notes, SESSION.notes);
     assert.strictEqual(result.data.data.spot, SPOT.name);

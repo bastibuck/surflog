@@ -109,7 +109,11 @@ const sessionSharesRoutes: FastifyPluginAsyncZod = async (fastify) => {
         return reply.internalServerError("Failed to view shared session");
       }
 
-      return reply.status(200).send(result.data.data);
+      return reply.status(200).send({
+        ...result.data.data,
+        startedAt: result.data.data.startedAt.toISOString(),
+        endedAt: result.data.data.endedAt.toISOString(),
+      });
     },
   );
 };

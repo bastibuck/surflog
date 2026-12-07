@@ -25,7 +25,11 @@ const sessionsRoutes: FastifyPluginAsyncZod = async (fastify) => {
         return reply.internalServerError("Failed to retrieve sessions");
       }
 
-      return result.data;
+      return result.data.map((session) => ({
+        ...session,
+        startedAt: session.startedAt.toISOString(),
+        endedAt: session.endedAt.toISOString(),
+      }));
     },
   );
 
@@ -55,7 +59,11 @@ const sessionsRoutes: FastifyPluginAsyncZod = async (fastify) => {
         return reply.internalServerError("Failed to retrieve session");
       }
 
-      return result.data;
+      return {
+        ...result.data,
+        startedAt: result.data.startedAt.toISOString(),
+        endedAt: result.data.endedAt.toISOString(),
+      };
     },
   );
 
@@ -67,7 +75,7 @@ const sessionsRoutes: FastifyPluginAsyncZod = async (fastify) => {
         body: CreateSessionPayloadSchema.refine(
           (data) => {
             const today = new Date();
-            const date = new Date(data.date);
+            const date = new Date(data.startedAt);
 
             return date <= today;
           },
@@ -75,7 +83,10 @@ const sessionsRoutes: FastifyPluginAsyncZod = async (fastify) => {
             error: "Session date cannot be in the future",
             path: ["date"],
           },
-        ),
+        ).refine((data) => new Date(data.startedAt) < new Date(data.endedAt), {
+          error: "startedAt must be before endedAt",
+          path: ["startedAt"],
+        }),
         response: {
           201: CreateSessionResponseSchema.describe("Session created"),
         },

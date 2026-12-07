@@ -21,8 +21,18 @@ const createSessionsStatsRepository = (db: FastifyInstance["db"]) => {
           .from(sessionsTable)
           .where(
             and(
-              filters.from ? gte(sessionsTable.date, filters.from) : undefined,
-              filters.to ? lte(sessionsTable.date, filters.to) : undefined,
+              filters.from
+                ? gte(
+                    sessionsTable.startedAt,
+                    new Date(filters.from + "T00:00:00Z"),
+                  )
+                : undefined,
+              filters.to
+                ? lte(
+                    sessionsTable.startedAt,
+                    new Date(filters.to + "T23:59:59Z"),
+                  )
+                : undefined,
             ),
           );
 
@@ -38,8 +48,18 @@ const createSessionsStatsRepository = (db: FastifyInstance["db"]) => {
           .from(sessionsTable)
           .where(
             and(
-              filters.from ? gte(sessionsTable.date, filters.from) : undefined,
-              filters.to ? lte(sessionsTable.date, filters.to) : undefined,
+              filters.from
+                ? gte(
+                    sessionsTable.startedAt,
+                    new Date(filters.from + "T00:00:00Z"),
+                  )
+                : undefined,
+              filters.to
+                ? lte(
+                    sessionsTable.startedAt,
+                    new Date(filters.to + "T23:59:59Z"),
+                  )
+                : undefined,
             ),
           );
 
@@ -54,15 +74,26 @@ const createSessionsStatsRepository = (db: FastifyInstance["db"]) => {
           .select({
             id: sessionsTable.id,
             name: sessionsTable.name,
-            date: sessionsTable.date,
+            startedAt: sessionsTable.startedAt,
+            endedAt: sessionsTable.endedAt,
             rating: sessionsTable.rating,
             spot: spotsTable.name,
           })
           .from(sessionsTable)
           .where(
             and(
-              filters.from ? gte(sessionsTable.date, filters.from) : undefined,
-              filters.to ? lte(sessionsTable.date, filters.to) : undefined,
+              filters.from
+                ? gte(
+                    sessionsTable.startedAt,
+                    new Date(filters.from + "T00:00:00Z"),
+                  )
+                : undefined,
+              filters.to
+                ? lte(
+                    sessionsTable.startedAt,
+                    new Date(filters.to + "T23:59:59Z"),
+                  )
+                : undefined,
             ),
           )
           .innerJoin(spotsTable, eq(sessionsTable.spotId, spotsTable.id))
@@ -80,10 +111,12 @@ const createSessionsStatsRepository = (db: FastifyInstance["db"]) => {
       withDatabaseResult(async () => {
         const [result] = await db
           .select({
-            daysSinceLastSession:
-              sql`CURRENT_DATE - MAX(${sessionsTable.date})`.mapWith((days) => {
-                return days === null ? null : Number(days);
-              }),
+            daysSinceLastSession: sql`CEIL (
+                  EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - MAX(${sessionsTable.endedAt})))
+                  / 86400
+                )`.mapWith((days) => {
+              return days === null ? null : Number(days);
+            }),
           })
           .from(sessionsTable);
 

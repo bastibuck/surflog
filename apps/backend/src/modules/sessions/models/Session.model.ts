@@ -17,8 +17,14 @@ export const sessionsTable = pgTable(
   {
     id: uuid().primaryKey().defaultRandom().notNull(),
     name: varchar({ length: 50 }).notNull(),
-    started_at: timestamp({ withTimezone: true,precision: 0 }).notNull(),
-    ended_at: timestamp({ withTimezone: true, precision: 0 }).notNull(),
+    startedAt: timestamp("started_at", {
+      withTimezone: true,
+      precision: 0,
+    }).notNull(),
+    endedAt: timestamp("ended_at", {
+      withTimezone: true,
+      precision: 0,
+    }).notNull(),
     rating: smallint().notNull(),
     notes: varchar({ length: 500 }),
 
@@ -36,12 +42,21 @@ export const sessionsTable = pgTable(
       sessionsTableConstraints.sessionsRatingCheck,
       sql`${t.rating} between 1 and 10`,
     ),
-    uniqueIndex("sessions_name_unique").on(sql`lower(${t.name})`, t.started_at, t.ended_at),
+    uniqueIndex("sessions_name_unique").on(
+      sql`lower(${t.name})`,
+      t.startedAt,
+      t.endedAt,
+    ),
     index("sessions_sail_id_index").on(t.sailId),
     index("sessions_spot_id_index").on(t.spotId),
+    check(
+      sessionsTableConstraints.sessionsStartBeforeEndCheck,
+      sql`${t.startedAt} < ${t.endedAt}`,
+    ),
   ],
 );
 
 export const sessionsTableConstraints = {
   sessionsRatingCheck: "sessions_rating_check",
+  sessionsStartBeforeEndCheck: "sessions_start_before_end_check",
 } as const;
