@@ -1,8 +1,11 @@
-import { and, avg, count, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { avg, count, desc, eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { z } from "zod";
 
-import { withDatabaseResult } from "../../../lib/database.ts";
+import {
+  filterSessionsByDateRange,
+  withDatabaseResult,
+} from "../../../lib/database.ts";
 import type { Repository } from "../../../lib/types/Repository.ts";
 import { sessionsTable } from "../../sessions/models/Session.model.ts";
 import {
@@ -19,12 +22,7 @@ const createSessionsStatsRepository = (db: FastifyInstance["db"]) => {
         const [result] = await db
           .select({ count: count(sessionsTable.id) })
           .from(sessionsTable)
-          .where(
-            and(
-              filters.from ? gte(sessionsTable.date, filters.from) : undefined,
-              filters.to ? lte(sessionsTable.date, filters.to) : undefined,
-            ),
-          );
+          .where(filterSessionsByDateRange(filters));
 
         return result.count;
       }),
@@ -36,12 +34,7 @@ const createSessionsStatsRepository = (db: FastifyInstance["db"]) => {
         const [result] = await db
           .select({ average: avg(sessionsTable.rating).mapWith(Number) })
           .from(sessionsTable)
-          .where(
-            and(
-              filters.from ? gte(sessionsTable.date, filters.from) : undefined,
-              filters.to ? lte(sessionsTable.date, filters.to) : undefined,
-            ),
-          );
+          .where(filterSessionsByDateRange(filters));
 
         return result.average;
       }),
@@ -54,17 +47,13 @@ const createSessionsStatsRepository = (db: FastifyInstance["db"]) => {
           .select({
             id: sessionsTable.id,
             name: sessionsTable.name,
-            date: sessionsTable.date,
+            startedAt: sessionsTable.startedAt,
+            endedAt: sessionsTable.endedAt,
             rating: sessionsTable.rating,
             spot: spotsTable.name,
           })
           .from(sessionsTable)
-          .where(
-            and(
-              filters.from ? gte(sessionsTable.date, filters.from) : undefined,
-              filters.to ? lte(sessionsTable.date, filters.to) : undefined,
-            ),
-          )
+          .where(filterSessionsByDateRange(filters))
           .innerJoin(spotsTable, eq(sessionsTable.spotId, spotsTable.id))
           .orderBy(desc(sessionsTable.rating))
           .limit(1);
@@ -80,10 +69,12 @@ const createSessionsStatsRepository = (db: FastifyInstance["db"]) => {
       withDatabaseResult(async () => {
         const [result] = await db
           .select({
-            daysSinceLastSession:
-              sql`CURRENT_DATE - MAX(${sessionsTable.date})`.mapWith((days) => {
-                return days === null ? null : Number(days);
-              }),
+            daysSinceLastSession: sql`CEIL (
+                  EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - MAX(${sessionsTable.endedAt})))
+                  / 86400
+                )`.mapWith((days) => {
+              return days === null ? null : Number(days);
+            }),
           })
           .from(sessionsTable);
 

@@ -28,16 +28,19 @@ let currentSessionCount = 0; // used to generate unique session names
 const createSession = async (
   testDb: TestDb,
   {
-    date = "2026-10-12",
+    startedAt = "2026-10-12T10:00:00Z",
+    endedAt = "2026-10-12T11:00:00Z",
     rating = 10,
   }: {
-    date?: string;
+    startedAt?: string;
+    endedAt?: string;
     rating?: number;
   } = {},
 ) => {
   await testDb.insert(sessionsTable).values([
     {
-      date,
+      startedAt: new Date(startedAt),
+      endedAt: new Date(endedAt),
       spotId: SPOT.id,
       sailId: SAIL.id,
       name: `Session ${currentSessionCount++}`,
@@ -80,10 +83,22 @@ describe("Module: stats sessions repository", () => {
     test("returns sessions count correctly", async () => {
       const testDb = getTestDb();
 
-      await createSession(testDb, { date: "2026-10-12" });
-      await createSession(testDb, { date: "2026-10-13" });
-      await createSession(testDb, { date: "2026-10-14" });
-      await createSession(testDb, { date: "2026-10-15" });
+      await createSession(testDb, {
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
+      });
+      await createSession(testDb, {
+        startedAt: "2026-10-13T10:00:00Z",
+        endedAt: "2026-10-13T11:00:00Z",
+      });
+      await createSession(testDb, {
+        startedAt: "2026-10-14T10:00:00Z",
+        endedAt: "2026-10-14T11:00:00Z",
+      });
+      await createSession(testDb, {
+        startedAt: "2026-10-15T10:00:00Z",
+        endedAt: "2026-10-15T11:00:00Z",
+      });
 
       const repo = createSessionsStatsRepository(testDb);
 
@@ -96,10 +111,22 @@ describe("Module: stats sessions repository", () => {
       const testDb = getTestDb();
       const repo = createSessionsStatsRepository(testDb);
 
-      await createSession(testDb, { date: "2026-10-12" });
-      await createSession(testDb, { date: "2026-10-13" });
-      await createSession(testDb, { date: "2026-10-14" });
-      await createSession(testDb, { date: "2026-10-15" });
+      await createSession(testDb, {
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
+      });
+      await createSession(testDb, {
+        startedAt: "2026-10-13T10:00:00Z",
+        endedAt: "2026-10-13T11:00:00Z",
+      });
+      await createSession(testDb, {
+        startedAt: "2026-10-14T10:00:00Z",
+        endedAt: "2026-10-14T11:00:00Z",
+      });
+      await createSession(testDb, {
+        startedAt: "2026-10-15T10:00:00Z",
+        endedAt: "2026-10-15T11:00:00Z",
+      });
 
       const filteredResult = await repo.getCount({
         from: "2026-10-13",
@@ -151,10 +178,26 @@ describe("Module: stats sessions repository", () => {
     test("Should filter average session rating correctly", async () => {
       const testDb = getTestDb();
 
-      await createSession(testDb, { date: "2026-10-12", rating: 10 });
-      await createSession(testDb, { date: "2026-10-13", rating: 1 });
-      await createSession(testDb, { date: "2026-10-14", rating: 5 });
-      await createSession(testDb, { date: "2026-10-15", rating: 7 });
+      await createSession(testDb, {
+        rating: 10,
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
+      });
+      await createSession(testDb, {
+        rating: 1,
+        startedAt: "2026-10-13T10:00:00Z",
+        endedAt: "2026-10-13T11:00:00Z",
+      });
+      await createSession(testDb, {
+        rating: 5,
+        startedAt: "2026-10-14T10:00:00Z",
+        endedAt: "2026-10-14T11:00:00Z",
+      });
+      await createSession(testDb, {
+        rating: 7,
+        startedAt: "2026-10-15T10:00:00Z",
+        endedAt: "2026-10-15T11:00:00Z",
+      });
 
       const repo = createSessionsStatsRepository(testDb);
 
@@ -209,11 +252,31 @@ describe("Module: stats sessions repository", () => {
     test("Should filter highest rated session", async () => {
       const testDb = getTestDb();
 
-      await createSession(testDb, { date: "2026-10-12", rating: 1 });
-      await createSession(testDb, { date: "2026-10-13", rating: 9 });
-      await createSession(testDb, { date: "2026-10-14", rating: 10 });
-      await createSession(testDb, { date: "2026-10-15", rating: 6 });
-      await createSession(testDb, { date: "2026-10-16", rating: 8 });
+      await createSession(testDb, {
+        rating: 1,
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
+      });
+      await createSession(testDb, {
+        rating: 9,
+        startedAt: "2026-10-13T10:00:00Z",
+        endedAt: "2026-10-13T11:00:00Z",
+      });
+      await createSession(testDb, {
+        rating: 10,
+        startedAt: "2026-10-14T10:00:00Z",
+        endedAt: "2026-10-14T11:00:00Z",
+      });
+      await createSession(testDb, {
+        rating: 6,
+        startedAt: "2026-10-15T10:00:00Z",
+        endedAt: "2026-10-15T11:00:00Z",
+      });
+      await createSession(testDb, {
+        rating: 8,
+        startedAt: "2026-10-16T10:00:00Z",
+        endedAt: "2026-10-16T11:00:00Z",
+      });
 
       const repo = createSessionsStatsRepository(testDb);
 
@@ -252,30 +315,67 @@ describe("Module: stats sessions repository", () => {
     test("Should return days since last session", async () => {
       const testDb = getTestDb();
 
-      const today = new Date();
+      const sevenDaysAgoStartedAt = new Date(
+        Date.now() - 6.8 * 24 * 60 * 60 * 1000,
+      );
+      const sevenDaysAgoEndedAt = new Date(
+        Date.now() - 6.7 * 24 * 60 * 60 * 1000,
+      );
 
-      const sevenDaysAgo = new Date(today);
-      sevenDaysAgo.setDate(today.getDate() - 7);
-      const threeDaysAgo = new Date(today);
-      threeDaysAgo.setDate(today.getDate() - 3);
-      const fiveDaysAgo = new Date(today);
-      fiveDaysAgo.setDate(today.getDate() - 5);
+      const threeDaysAgoStartedAt = new Date(
+        Date.now() - 2.8 * 24 * 60 * 60 * 1000,
+      );
+      const threeDaysAgoEndedAt = new Date(
+        Date.now() - 2.7 * 24 * 60 * 60 * 1000,
+      );
+
+      const fiveDaysAgoStartedAt = new Date(
+        Date.now() - 4.8 * 24 * 60 * 60 * 1000,
+      );
+      const fiveDaysAgoEndedAt = new Date(
+        Date.now() - 4.7 * 24 * 60 * 60 * 1000,
+      );
 
       await createSession(testDb, {
-        date: sevenDaysAgo.toISOString(),
+        startedAt: sevenDaysAgoStartedAt.toISOString(),
+        endedAt: sevenDaysAgoEndedAt.toISOString(),
       });
       await createSession(testDb, {
-        date: fiveDaysAgo.toISOString(),
+        startedAt: threeDaysAgoStartedAt.toISOString(),
+        endedAt: threeDaysAgoEndedAt.toISOString(),
       });
       await createSession(testDb, {
-        date: threeDaysAgo.toISOString(),
+        startedAt: fiveDaysAgoStartedAt.toISOString(),
+        endedAt: fiveDaysAgoEndedAt.toISOString(),
       });
 
       const repo = createSessionsStatsRepository(testDb);
 
       const result = await repo.getDaysSinceLastSession();
       assert.strictEqual(result.success, true);
-      assert.strictEqual(result.data, 3);
+      assert.strictEqual(result.data, 3); // ceiled from 2.7 days
+    });
+
+    test("Should return ceiled days since last session", async () => {
+      const testDb = getTestDb();
+
+      const lastSessionStartedAt = new Date(
+        Date.now() - 4.2 * 24 * 60 * 60 * 1000,
+      );
+      const lastSessionEndedAt = new Date(
+        Date.now() - 4.1 * 24 * 60 * 60 * 1000,
+      );
+
+      await createSession(testDb, {
+        startedAt: lastSessionStartedAt.toISOString(),
+        endedAt: lastSessionEndedAt.toISOString(),
+      });
+
+      const repo = createSessionsStatsRepository(testDb);
+
+      const result = await repo.getDaysSinceLastSession();
+      assert.strictEqual(result.success, true);
+      assert.strictEqual(result.data, 5);
     });
   });
 });

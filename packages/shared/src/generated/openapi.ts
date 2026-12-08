@@ -145,8 +145,10 @@ export interface paths {
                             /** Format: uuid */
                             id: string;
                             name: string;
-                            /** Format: date */
-                            date: string;
+                            /** Format: date-time */
+                            startedAt: string;
+                            /** Format: date-time */
+                            endedAt: string;
                         }[];
                     };
                 };
@@ -164,8 +166,10 @@ export interface paths {
                 content: {
                     "application/json": {
                         name: string;
-                        /** Format: date */
-                        date: string;
+                        /** Format: date-time */
+                        startedAt: string;
+                        /** Format: date-time */
+                        endedAt: string;
                         rating: number;
                         notes: string | null;
                         spot: {
@@ -251,8 +255,10 @@ export interface paths {
                             /** Format: uuid */
                             id: string;
                             name: string;
-                            /** Format: date */
-                            date: string;
+                            /** Format: date-time */
+                            startedAt: string;
+                            /** Format: date-time */
+                            endedAt: string;
                             rating: number;
                             notes: string | null;
                             spot: string;
@@ -394,8 +400,10 @@ export interface paths {
                             /** Format: uuid */
                             id: string;
                             name: string;
-                            /** Format: date */
-                            date: string;
+                            /** Format: date-time */
+                            startedAt: string;
+                            /** Format: date-time */
+                            endedAt: string;
                             rating: number;
                             notes: string | null;
                             spot: string;
@@ -644,8 +652,10 @@ export interface paths {
                             /** Format: uuid */
                             id: string;
                             name: string;
-                            /** Format: date */
-                            date: string;
+                            /** Format: date-time */
+                            startedAt: string;
+                            /** Format: date-time */
+                            endedAt: string;
                             rating: number;
                             spot: string;
                         } | null;

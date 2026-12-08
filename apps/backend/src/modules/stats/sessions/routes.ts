@@ -84,7 +84,15 @@ const statsSessionsRoutes: FastifyPluginAsyncZod = async (fastify) => {
         return reply.internalServerError("Failed to retrieve best session");
       }
 
-      return result.data;
+      if (result.data === null) {
+        return null;
+      }
+
+      return {
+        ...result.data,
+        startedAt: result.data.startedAt.toISOString(),
+        endedAt: result.data.endedAt.toISOString(),
+      };
     },
   );
 

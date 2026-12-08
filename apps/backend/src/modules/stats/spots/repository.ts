@@ -1,4 +1,4 @@
-import { and, asc, avg, count, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { asc, avg, count, desc, eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type z from "zod";
 
@@ -9,6 +9,7 @@ import {
 
 import {
   EntityNotFoundError,
+  filterSessionsByDateRange,
   withDatabaseResult,
 } from "../../../lib/database.ts";
 import type { Repository } from "../../../lib/types/Repository.ts";
@@ -30,14 +31,7 @@ const createSpotsStatsRepository = (db: FastifyInstance["db"]) => {
                 count: count(sessionsTable.spotId).as("count"),
               })
               .from(sessionsTable)
-              .where(
-                and(
-                  filters.from
-                    ? gte(sessionsTable.date, filters.from)
-                    : undefined,
-                  filters.to ? lte(sessionsTable.date, filters.to) : undefined,
-                ),
-              )
+              .where(filterSessionsByDateRange(filters))
               .groupBy(sessionsTable.spotId),
           );
 
@@ -71,14 +65,7 @@ const createSpotsStatsRepository = (db: FastifyInstance["db"]) => {
                 sessionCount: count(sessionsTable.id).as("session_count"),
               })
               .from(sessionsTable)
-              .where(
-                and(
-                  filters.from
-                    ? gte(sessionsTable.date, filters.from)
-                    : undefined,
-                  filters.to ? lte(sessionsTable.date, filters.to) : undefined,
-                ),
-              )
+              .where(filterSessionsByDateRange(filters))
               .groupBy(sessionsTable.spotId),
           );
 

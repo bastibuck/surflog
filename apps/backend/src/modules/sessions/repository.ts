@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 
 import type { CreateSessionPayload } from "@surflog/shared/api-schema/sessions/SessionSchema";
 import {
+  desc,
   eq,
   gt,
   sql,
@@ -21,16 +22,15 @@ const createSessionsRepository = (db: FastifyInstance["db"]) => {
   return {
     list: () =>
       withDatabaseResult(() =>
-        db.query.sessions.findMany({
-          columns: {
-            id: true,
-            name: true,
-            date: true,
-          },
-          orderBy: {
-            date: "desc",
-          },
-        }),
+        db
+          .select({
+            id: sessionsTable.id,
+            name: sessionsTable.name,
+            startedAt: sessionsTable.startedAt,
+            endedAt: sessionsTable.endedAt,
+          })
+          .from(sessionsTable)
+          .orderBy(desc(sessionsTable.startedAt)),
       ),
 
     findById: (id: string) =>
@@ -54,7 +54,8 @@ const createSessionsRepository = (db: FastifyInstance["db"]) => {
           .select({
             id: sessionsTable.id,
             name: sessionsTable.name,
-            date: sessionsTable.date,
+            startedAt: sessionsTable.startedAt,
+            endedAt: sessionsTable.endedAt,
             rating: sessionsTable.rating,
             notes: sessionsTable.notes,
             spot: spotsTable.name,
@@ -109,7 +110,8 @@ const createSessionsRepository = (db: FastifyInstance["db"]) => {
           const [newSession] = await tx
             .insert(sessionsTable)
             .values({
-              date: session.date,
+              startedAt: new Date(session.startedAt),
+              endedAt: new Date(session.endedAt),
               name: session.name,
               rating: session.rating,
               notes: session.notes,

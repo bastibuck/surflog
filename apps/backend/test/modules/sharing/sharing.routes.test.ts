@@ -10,7 +10,8 @@ const SHARE_ID = "5e28a5e9-1ee2-4cbd-ad61-9c9827680adf";
 const SHARED_SESSION = {
   id: SESSION_ID,
   name: "Super session",
-  date: "2026-10-12",
+  startedAt: new Date("2026-10-12T10:00:00Z"),
+  endedAt: new Date("2026-10-12T11:00:00Z"),
   rating: 10,
   notes: "A great day on the water",
   spot: "Kloster",
@@ -136,7 +137,8 @@ describe("Module: sharing routes", () => {
       assert.deepStrictEqual(JSON.parse(res.payload), {
         id: SESSION_ID,
         name: "Super session",
-        date: "2026-10-12",
+        startedAt: "2026-10-12T10:00:00.000Z",
+        endedAt: "2026-10-12T11:00:00.000Z",
         rating: 10,
         notes: "A great day on the water",
         spot: "Kloster",

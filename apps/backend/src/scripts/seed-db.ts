@@ -188,27 +188,33 @@ function createSails(count: number, brandIds: string[]) {
 }
 
 function createSessions(count: number, spotIds: string[], sailIds: string[]) {
-  return Array.from({ length: count }, () => ({
-    name: faker.word.words(3),
-    rating: faker.number.int({ min: 1, max: 10 }),
-    notes: faker.helpers.maybe(faker.lorem.paragraph, {
-      probability: 0.1,
-    }),
-    date: faker.date
-      .past({ years: 3, refDate: "2026-10-04" })
-      .toISOString()
-      .split("T")[0], // format as YYYY-MM-DD
-    spotId: faker.helpers.weightedArrayElement(
-      spotIds.map((spotId, idx) => ({
-        value: spotId,
-        weight: 1 - idx / spotIds.length, // higher weight for earlier spots
-      })),
-    ),
-    sailId: faker.helpers.weightedArrayElement(
-      sailIds.map((sailId, idx) => ({
-        value: sailId,
-        weight: 1 - idx / sailIds.length, // higher weight for earlier sails
-      })),
-    ),
-  }));
+  return Array.from({ length: count }, () => {
+    const startedAt = faker.date.past({ years: 3, refDate: "2026-10-04" });
+    const endedAt = faker.date.between({
+      from: startedAt,
+      to: new Date(startedAt.getTime() + 1000 * 60 * 60 * 2), // up to 2 hours later
+    });
+
+    return {
+      name: faker.word.words(3),
+      rating: faker.number.int({ min: 1, max: 10 }),
+      notes: faker.helpers.maybe(faker.lorem.paragraph, {
+        probability: 0.1,
+      }),
+      startedAt: startedAt,
+      endedAt: endedAt,
+      spotId: faker.helpers.weightedArrayElement(
+        spotIds.map((spotId, idx) => ({
+          value: spotId,
+          weight: 1 - idx / spotIds.length, // higher weight for earlier spots
+        })),
+      ),
+      sailId: faker.helpers.weightedArrayElement(
+        sailIds.map((sailId, idx) => ({
+          value: sailId,
+          weight: 1 - idx / sailIds.length, // higher weight for earlier sails
+        })),
+      ),
+    };
+  });
 }

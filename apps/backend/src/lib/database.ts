@@ -2,6 +2,8 @@ import { DrizzleQueryError } from "drizzle-orm/errors";
 import postgres from "postgres";
 import { failure, success, type TypedResult } from "./typed-result.ts";
 import type { Constraint, TableName } from "../plugins/database/schema.ts";
+import { and, sql } from "drizzle-orm";
+import { sessionsTable } from "../modules/sessions/models/Session.model.ts";
 
 type DatabaseError =
   | `DUPLICATE_ENTRY__${TableName}`
@@ -63,4 +65,26 @@ const handleDbErrors = (error: unknown): TypedResult<never, DatabaseError> => {
   throw error;
 };
 
-export { EntityNotFoundError, handleDbErrors, withDatabaseResult };
+const filterSessionsByDateRange = ({
+  from,
+  to,
+}: {
+  from?: string;
+  to?: string;
+}) => {
+  return and(
+    from
+      ? sql`${sessionsTable.startedAt} >= (${from}::date::timestamp AT TIME ZONE 'UTC')`
+      : undefined,
+    to
+      ? sql`${sessionsTable.startedAt} < ((${to}::date + 1)::timestamp AT TIME ZONE 'UTC')`
+      : undefined,
+  );
+};
+
+export {
+  EntityNotFoundError,
+  handleDbErrors,
+  withDatabaseResult,
+  filterSessionsByDateRange,
+};

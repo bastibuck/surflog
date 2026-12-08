@@ -8,7 +8,8 @@ import { build } from "../../helper.ts";
 const BEST_SESSION = {
   id: "9d411ee6-8c08-45b8-9e42-b29c2723980a",
   name: "Best session",
-  date: "2026-10-12",
+  startedAt: new Date("2026-10-12T10:00:00Z"),
+  endedAt: new Date("2026-10-12T11:00:00Z"),
   rating: 10,
   spot: "Kloster",
 };
@@ -142,7 +143,11 @@ describe("Module: stats sessions routes", () => {
       });
 
       assert.equal(res.statusCode, 200);
-      assert.deepEqual(JSON.parse(res.payload), BEST_SESSION);
+      assert.deepEqual(JSON.parse(res.payload), {
+        ...BEST_SESSION,
+        startedAt: BEST_SESSION.startedAt.toISOString(),
+        endedAt: BEST_SESSION.endedAt.toISOString(),
+      });
     });
 
     test("returns 500 on repository error", async (t) => {

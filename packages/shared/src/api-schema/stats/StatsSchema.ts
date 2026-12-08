@@ -90,7 +90,8 @@ const GetBestSessionFilterSchema = DateFilterSchema;
 const GetBestSessionResponseSchema = SessionBaseSchema.pick({
   id: true,
   name: true,
-  date: true,
+  startedAt: true,
+  endedAt: true,
   rating: true,
   spot: true,
 }).nullable();

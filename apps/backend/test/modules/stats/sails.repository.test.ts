@@ -56,7 +56,8 @@ const createSessionForSail = async (
 ) => {
   await testDb.insert(sessionsTable).values([
     {
-      date,
+      startedAt: new Date(`${date}T10:00:00Z`),
+      endedAt: new Date(`${date}T11:00:00Z`),
       spotId: SPOTS[0].id,
       sailId,
       name: `Session ${currentSessionCount++}`,

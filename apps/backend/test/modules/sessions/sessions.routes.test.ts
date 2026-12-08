@@ -10,7 +10,8 @@ const fakeSessionsRepository = {
     success({
       id,
       name: "Session Name",
-      date: "2024-06-03",
+      startedAt: new Date("2024-06-03T10:00:00Z"),
+      endedAt: new Date("2024-06-03T11:00:00Z"),
       rating: 1,
       notes: null,
       spot: "Spot Name",
@@ -34,13 +35,15 @@ describe("Module: sessions", () => {
                 {
                   id: "779f163e-52e5-496d-8c48-9ecee8e6d780",
                   name: "Fake session",
-                  date: "2024-06-01",
+                  startedAt: new Date("2024-06-01T10:00:00Z"),
+                  endedAt: new Date("2024-06-01T11:00:00Z"),
                   rating: 2,
                 },
                 {
                   id: "b196c283-b88b-4d01-a82a-8322a0d55bb8",
                   name: "Another session",
-                  date: "2024-06-02",
+                  startedAt: new Date("2024-06-02T10:00:00Z"),
+                  endedAt: new Date("2024-06-02T11:00:00Z"),
                   rating: 5,
                 },
               ]),
@@ -56,12 +59,14 @@ describe("Module: sessions", () => {
           {
             id: "779f163e-52e5-496d-8c48-9ecee8e6d780",
             name: "Fake session",
-            date: "2024-06-01",
+            startedAt: "2024-06-01T10:00:00.000Z",
+            endedAt: "2024-06-01T11:00:00.000Z",
           },
           {
             id: "b196c283-b88b-4d01-a82a-8322a0d55bb8",
             name: "Another session",
-            date: "2024-06-02",
+            startedAt: "2024-06-02T10:00:00.000Z",
+            endedAt: "2024-06-02T11:00:00.000Z",
           },
         ]);
       });
@@ -117,7 +122,8 @@ describe("Module: sessions", () => {
         assert.deepEqual(JSON.parse(res.payload), {
           id: "19ef6310-4306-4942-b72a-8f118ccfee38",
           name: "Session Name",
-          date: "2024-06-03",
+          startedAt: "2024-06-03T10:00:00.000Z",
+          endedAt: "2024-06-03T11:00:00.000Z",
           rating: 1,
           notes: null,
           spot: "Spot Name",
@@ -170,7 +176,8 @@ describe("Module: sessions", () => {
           url: "/sessions",
           payload: {
             name: "Test Session",
-            date: "2024-06-02",
+            startedAt: "2024-06-02T10:00:00Z",
+            endedAt: "2024-06-02T11:00:00Z",
             rating: 8,
             notes: null,
             spot: {
@@ -256,7 +263,8 @@ describe("Module: sessions", () => {
             url: "/sessions",
             payload: {
               name: "Test Session",
-              date: "2024-06-02",
+              startedAt: "2024-06-02T10:00:00Z",
+              endedAt: "2024-06-02T11:00:00Z",
               rating: 8,
               notes: null,
               spot: {
@@ -287,7 +295,8 @@ describe("Module: sessions", () => {
             url: "/sessions",
             payload: {
               name: "Test Session",
-              date: "2024-06-02",
+              startedAt: "2024-06-02T10:00:00Z",
+              endedAt: "2024-06-02T11:00:00Z",
               rating: 8,
               notes: null,
               spot: {
@@ -318,7 +327,8 @@ describe("Module: sessions", () => {
             url: "/sessions",
             payload: {
               name: "Test Session",
-              date: "2024-06-02",
+              startedAt: "2024-06-02T10:00:00Z",
+              endedAt: "2024-06-02T11:00:00Z",
               rating: 8,
               notes: null,
               spot: {
@@ -349,7 +359,8 @@ describe("Module: sessions", () => {
             url: "/sessions",
             payload: {
               name: "Test Session",
-              date: "2024-06-02",
+              startedAt: "2024-06-02T10:00:00Z",
+              endedAt: "2024-06-02T11:00:00Z",
               rating: 8,
               notes: null,
               spot: {
@@ -447,7 +458,8 @@ describe("Module: sessions", () => {
               url: "/sessions",
               payload: {
                 name: "Test Session",
-                date: "2024-06-02",
+                startedAt: "2024-06-02T10:00:00Z",
+                endedAt: "2024-06-02T11:00:00Z",
                 rating: 8,
                 notes: null,
                 ...selection,
@@ -464,7 +476,8 @@ describe("Module: sessions", () => {
           });
           const common = {
             name: "Test Session",
-            date: "2024-06-02",
+            startedAt: "2024-06-02T10:00:00Z",
+            endedAt: "2024-06-02T11:00:00Z",
             rating: 8,
             notes: null,
           };
@@ -543,12 +556,12 @@ describe("Module: sessions", () => {
             message: string;
           }>;
 
-          assert.equal(issues.length, 6);
+          assert.equal(issues.length, 7);
           assert.equal(
             issues.filter((issue) =>
               issue.message.includes("received undefined"),
             ).length,
-            6,
+            7,
           );
         });
 
@@ -562,7 +575,8 @@ describe("Module: sessions", () => {
             url: "/sessions",
             payload: {
               name: "a".repeat(51),
-              date: "2024-06-02",
+              startedAt: "2024-06-02T10:00:00Z",
+              endedAt: "2024-06-02T11:00:00Z",
               rating: 1,
               notes: null,
               spot: {
@@ -612,7 +626,8 @@ describe("Module: sessions", () => {
               url: "/sessions",
               payload: {
                 name: "Some session",
-                date: "2024-06-02",
+                startedAt: "2024-06-02T10:00:00Z",
+                endedAt: "2024-06-02T11:00:00Z",
                 rating: rating,
                 notes: null,
                 spot: {
@@ -634,7 +649,7 @@ describe("Module: sessions", () => {
           }
         });
 
-        test("validates date for not being in the future", async (t) => {
+        test("validates dates for not being in the future", async (t) => {
           const app = await build(t, {
             sessionsRepository: fakeSessionsRepository,
           });
@@ -643,12 +658,17 @@ describe("Module: sessions", () => {
           tomorrow.setDate(tomorrow.getDate() + 1);
           const tomorrowString = tomorrow.toISOString().split("T")[0];
 
-          const res = await app.inject({
+          const validDate = new Date();
+          validDate.setDate(validDate.getDate() - 1);
+          const validDateString = validDate.toISOString().split("T")[0];
+
+          const resStartedAt = await app.inject({
             method: "POST",
             url: "/sessions",
             payload: {
               name: "Some session",
-              date: tomorrowString,
+              startedAt: `${tomorrowString}T10:00:00Z`,
+              endedAt: `${validDateString}T11:00:00Z`,
               rating: 5,
               notes: null,
               spot: {
@@ -662,11 +682,68 @@ describe("Module: sessions", () => {
             },
           });
 
-          assert.equal(res.statusCode, 400);
-          assert.equal(JSON.parse(res.payload).error, "Bad Request");
+          assert.equal(resStartedAt.statusCode, 400);
+          assert.equal(JSON.parse(resStartedAt.payload).error, "Bad Request");
           assert.equal(
-            JSON.parse(res.payload).details.issues[0].message,
-            "Session date cannot be in the future",
+            JSON.parse(resStartedAt.payload).details.issues[0].message,
+            "Session start cannot be in the future",
+          );
+
+          const resEndedAt = await app.inject({
+            method: "POST",
+            url: "/sessions",
+            payload: {
+              name: "Some session",
+              startedAt: `${validDateString}T10:00:00Z`,
+              endedAt: `${tomorrowString}T11:00:00Z`,
+              rating: 5,
+              notes: null,
+              spot: {
+                action: "reference",
+                id: "e237d317-f452-422e-bf92-aebcdf375cca",
+              },
+              sail: {
+                action: "reference",
+                id: "abd9a487-8f93-4fc0-90f3-f4f7eb266c08",
+              },
+            },
+          });
+
+          assert.equal(resEndedAt.statusCode, 400);
+          assert.equal(JSON.parse(resEndedAt.payload).error, "Bad Request");
+          assert.equal(
+            JSON.parse(resEndedAt.payload).details.issues[0].message,
+            "Session end cannot be in the future",
+          );
+
+          const resStartAfterEnd = await app.inject({
+            method: "POST",
+            url: "/sessions",
+            payload: {
+              name: "Some session",
+              startedAt: `${validDateString}T10:00:00Z`,
+              endedAt: `${validDateString}T09:00:00Z`,
+              rating: 5,
+              notes: null,
+              spot: {
+                action: "reference",
+                id: "e237d317-f452-422e-bf92-aebcdf375cca",
+              },
+              sail: {
+                action: "reference",
+                id: "abd9a487-8f93-4fc0-90f3-f4f7eb266c08",
+              },
+            },
+          });
+
+          assert.equal(resStartAfterEnd.statusCode, 400);
+          assert.equal(
+            JSON.parse(resStartAfterEnd.payload).error,
+            "Bad Request",
+          );
+          assert.equal(
+            JSON.parse(resStartAfterEnd.payload).details.issues[0].message,
+            "startedAt must be before endedAt",
           );
         });
       });

@@ -59,7 +59,8 @@ describe("Module: sessions", () => {
       await testDb.insert(sessionsTable).values([
         {
           id: "9d411ee6-8c08-45b8-9e42-b29c2723980a",
-          date: "2026-10-12",
+          startedAt: new Date("2026-10-12T10:00:00.123Z"),
+          endedAt: new Date("2026-10-12T11:00:00.234Z"),
           spotId: SPOTS[0].id,
           sailId: SAILS[0].id,
           name: "Super session 1",
@@ -67,7 +68,8 @@ describe("Module: sessions", () => {
         },
         {
           id: "5bb856bc-5531-45d6-aeb3-3c043d48a040",
-          date: "2026-06-01",
+          startedAt: new Date("2026-06-01T09:00:00Z"),
+          endedAt: new Date("2026-06-01T10:00:00Z"),
           spotId: SPOTS[0].id,
           sailId: SAILS[0].id,
           name: "Sessions numero dos",
@@ -86,13 +88,27 @@ describe("Module: sessions", () => {
         "9d411ee6-8c08-45b8-9e42-b29c2723980a",
       );
       assert.strictEqual(sessions.data[0].name, "Super session 1");
-      assert.strictEqual(sessions.data[0].date, "2026-10-12");
+      assert.strictEqual(
+        sessions.data[0].startedAt.toISOString(),
+        "2026-10-12T10:00:00.123Z",
+      );
+      assert.strictEqual(
+        sessions.data[0].endedAt.toISOString(),
+        "2026-10-12T11:00:00.234Z",
+      );
       assert.strictEqual(
         sessions.data[1].id,
         "5bb856bc-5531-45d6-aeb3-3c043d48a040",
       );
       assert.strictEqual(sessions.data[1].name, "Sessions numero dos");
-      assert.strictEqual(sessions.data[1].date, "2026-06-01");
+      assert.strictEqual(
+        sessions.data[1].startedAt.toISOString(),
+        "2026-06-01T09:00:00.000Z",
+      );
+      assert.strictEqual(
+        sessions.data[1].endedAt.toISOString(),
+        "2026-06-01T10:00:00.000Z",
+      );
     });
 
     test("should return an empty list if no sessions exist", async () => {
@@ -111,7 +127,8 @@ describe("Module: sessions", () => {
 
       await testDb.insert(sessionsTable).values({
         id: "9d411ee6-8c08-45b8-9e42-b29c2723980a",
-        date: "2026-10-12",
+        startedAt: new Date("2026-10-12T10:00:00Z"),
+        endedAt: new Date("2026-10-12T11:00:00.123Z"),
         spotId: SPOTS[0].id,
         sailId: SAILS[0].id,
         name: "Super session 1",
@@ -130,7 +147,14 @@ describe("Module: sessions", () => {
         "9d411ee6-8c08-45b8-9e42-b29c2723980a",
       );
       assert.strictEqual(session.data.name, "Super session 1");
-      assert.strictEqual(session.data.date, "2026-10-12");
+      assert.strictEqual(
+        session.data.startedAt.toISOString(),
+        "2026-10-12T10:00:00.000Z",
+      );
+      assert.strictEqual(
+        session.data.endedAt.toISOString(),
+        "2026-10-12T11:00:00.123Z",
+      );
       assert.strictEqual(session.data.notes, null);
       assert.strictEqual(session.data.rating, 10);
       assert.deepEqual(session.data.spot, SPOTS[0].name);
@@ -156,7 +180,8 @@ describe("Module: sessions", () => {
 
       await testDb.insert(sessionsTable).values({
         id: "9d411ee6-8c08-45b8-9e42-b29c2723980a",
-        date: "2026-10-12",
+        startedAt: new Date("2026-10-12T10:00:00Z"),
+        endedAt: new Date("2026-10-12T11:00:00Z"),
         spotId: SPOTS[0].id,
         sailId: SAILS[0].id,
         name: "Super session 1",
@@ -183,7 +208,8 @@ describe("Module: sessions", () => {
 
       await testDb.insert(sessionsTable).values({
         id: "9d411ee6-8c08-45b8-9e42-b29c2723980a",
-        date: "2026-10-12",
+        startedAt: new Date("2026-10-12T10:00:00Z"),
+        endedAt: new Date("2026-10-12T11:00:00Z"),
         spotId: SPOTS[0].id,
         sailId: SAILS[0].id,
         name: "Super session 1",
@@ -212,7 +238,8 @@ describe("Module: sessions", () => {
       const repo = createSessionsRepository(testDb);
 
       const createResult = await repo.create({
-        date: "2026-10-12",
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
         name: "Super session 1",
         rating: 10,
         notes: "This is a test session",
@@ -239,7 +266,8 @@ describe("Module: sessions", () => {
       const repo = createSessionsRepository(testDb);
 
       const createResult = await repo.create({
-        date: "2026-10-12",
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
         name: "Super session 1",
         rating: 10,
         notes: "This is a test session",
@@ -289,7 +317,8 @@ describe("Module: sessions", () => {
 
       await testDb.insert(sessionsTable).values({
         id: "9d411ee6-8c08-45b8-9e42-b29c2723980a",
-        date: "2026-10-12",
+        startedAt: new Date("2026-10-12T10:00:00Z"),
+        endedAt: new Date("2026-10-12T11:00:00Z"),
         spotId: SPOTS[0].id,
         sailId: SAILS[0].id,
         name: "Super session 1",
@@ -299,7 +328,8 @@ describe("Module: sessions", () => {
       const repo = createSessionsRepository(testDb);
 
       const createResult = await repo.create({
-        date: "2026-10-12",
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
         name: "Super session 1",
         rating: 10,
         notes: "This is a test session",
@@ -326,7 +356,8 @@ describe("Module: sessions", () => {
 
       for (const rating of invalidRatings) {
         const createResult = await repo.create({
-          date: "2026-10-12",
+          startedAt: "2026-10-12T10:00:00Z",
+          endedAt: "2026-10-12T11:00:00Z",
           name: "Super session 1",
           rating: rating,
           notes: "This is a test session",
@@ -348,13 +379,42 @@ describe("Module: sessions", () => {
       }
     });
 
+    test("should prevent session with start after end", async () => {
+      const testDb = getTestDb();
+
+      const repo = createSessionsRepository(testDb);
+
+      const createResult = await repo.create({
+        startedAt: "2026-10-12T12:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
+        name: "Super session 1",
+        rating: 5,
+        notes: "This is a test session",
+        sail: {
+          action: "reference",
+          id: SAILS[0].id,
+        },
+        spot: {
+          action: "reference",
+          id: SPOTS[0].id,
+        },
+      });
+
+      assert.strictEqual(createResult.success, false);
+      assert.strictEqual(
+        createResult.error,
+        "CONSTRAINT_VIOLATION__sessions_start_before_end_check",
+      );
+    });
+
     test("should prevent sail with an invalid size", async () => {
       const testDb = getTestDb();
 
       const repo = createSessionsRepository(testDb);
 
       const createResult = await repo.create({
-        date: "2026-10-12",
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
         name: "Super session 1",
         rating: 2,
         notes: "This is a test session",
@@ -385,7 +445,8 @@ describe("Module: sessions", () => {
 
       await testDb.insert(sessionsTable).values({
         id: "9d411ee6-8c08-45b8-9e42-b29c2723980a",
-        date: "2026-10-12",
+        startedAt: new Date("2026-10-12T10:00:00Z"),
+        endedAt: new Date("2026-10-12T11:00:00Z"),
         spotId: SPOTS[0].id,
         sailId: SAILS[0].id,
         name: "Super session 1",
@@ -395,7 +456,8 @@ describe("Module: sessions", () => {
       const repo = createSessionsRepository(testDb);
 
       const createResult = await repo.create({
-        date: "2026-10-12",
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
         name: "Super session 1",
         rating: 10,
         notes: "This is a test session",
@@ -448,7 +510,8 @@ describe("Module: sessions", () => {
       const repo = createSessionsRepository(testDb);
 
       const createResult = await repo.create({
-        date: "2026-10-12",
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
         name: "Super session 1",
         rating: 10,
         notes: "This is a test session",
@@ -472,7 +535,8 @@ describe("Module: sessions", () => {
       const repo = createSessionsRepository(testDb);
 
       const createResult = await repo.create({
-        date: "2026-10-12",
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
         name: "Super session 1",
         rating: 10,
         notes: "This is a test session",
@@ -501,7 +565,8 @@ describe("Module: sessions", () => {
       const repo = createSessionsRepository(testDb);
 
       const createResult = await repo.create({
-        date: "2026-10-12",
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
         name: "Super session 1",
         rating: 10,
         notes: "This is a test session",
@@ -530,7 +595,8 @@ describe("Module: sessions", () => {
       const repo = createSessionsRepository(testDb);
 
       const createResult = await repo.create({
-        date: "2026-10-12",
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
         name: "Super session 1",
         rating: 10,
         notes: "This is a test session",
@@ -554,7 +620,8 @@ describe("Module: sessions", () => {
       const repo = createSessionsRepository(testDb);
 
       const createResult = await repo.create({
-        date: "2026-10-12",
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
         name: "Super session 1",
         rating: 10,
         notes: "This is a test session",
@@ -578,7 +645,8 @@ describe("Module: sessions", () => {
       const repo = createSessionsRepository(testDb);
 
       const createResult = await repo.create({
-        date: "2026-10-12",
+        startedAt: "2026-10-12T10:00:00Z",
+        endedAt: "2026-10-12T11:00:00Z",
         name: "Super session 1",
         rating: 10,
         notes: "This is a test session",
@@ -606,7 +674,8 @@ describe("Module: sessions", () => {
 
       await testDb.insert(sessionsTable).values({
         id: "9d411ee6-8c08-45b8-9e42-b29c2723980a",
-        date: "2026-10-12",
+        startedAt: new Date("2026-10-12T10:00:00Z"),
+        endedAt: new Date("2026-10-12T11:00:00Z"),
         spotId: SPOTS[0].id,
         sailId: SAILS[0].id,
         name: "Super session 1",
