@@ -17,14 +17,8 @@ export const sessionsTable = pgTable(
   {
     id: uuid().primaryKey().defaultRandom().notNull(),
     name: varchar({ length: 50 }).notNull(),
-    startedAt: timestamp("started_at", {
-      withTimezone: true,
-      precision: 0,
-    }).notNull(),
-    endedAt: timestamp("ended_at", {
-      withTimezone: true,
-      precision: 0,
-    }).notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    endedAt: timestamp("ended_at", { withTimezone: true }).notNull(),
     rating: smallint().notNull(),
     notes: varchar({ length: 500 }),
 

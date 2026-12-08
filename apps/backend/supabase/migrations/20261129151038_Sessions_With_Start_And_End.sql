@@ -1,10 +1,10 @@
 DROP INDEX "public"."sessions_name_date_unique";
 
 ALTER TABLE "public"."sessions"
-  ADD COLUMN "started_at" timestamp(0) WITH time zone;
+  ADD COLUMN "started_at" timestamp WITH time zone;
 
 ALTER TABLE "public"."sessions"
-  ADD COLUMN "ended_at" timestamp(0) WITH time zone;
+  ADD COLUMN "ended_at" timestamp WITH time zone;
 
 UPDATE public.sessions
 SET

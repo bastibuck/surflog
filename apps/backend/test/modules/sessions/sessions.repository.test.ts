@@ -59,8 +59,8 @@ describe("Module: sessions", () => {
       await testDb.insert(sessionsTable).values([
         {
           id: "9d411ee6-8c08-45b8-9e42-b29c2723980a",
-          startedAt: new Date("2026-10-12T10:00:00Z"),
-          endedAt: new Date("2026-10-12T11:00:00Z"),
+          startedAt: new Date("2026-10-12T10:00:00.123Z"),
+          endedAt: new Date("2026-10-12T11:00:00.234Z"),
           spotId: SPOTS[0].id,
           sailId: SAILS[0].id,
           name: "Super session 1",
@@ -90,11 +90,11 @@ describe("Module: sessions", () => {
       assert.strictEqual(sessions.data[0].name, "Super session 1");
       assert.strictEqual(
         sessions.data[0].startedAt.toISOString(),
-        "2026-10-12T10:00:00.000Z",
+        "2026-10-12T10:00:00.123Z",
       );
       assert.strictEqual(
         sessions.data[0].endedAt.toISOString(),
-        "2026-10-12T11:00:00.000Z",
+        "2026-10-12T11:00:00.234Z",
       );
       assert.strictEqual(
         sessions.data[1].id,
@@ -128,7 +128,7 @@ describe("Module: sessions", () => {
       await testDb.insert(sessionsTable).values({
         id: "9d411ee6-8c08-45b8-9e42-b29c2723980a",
         startedAt: new Date("2026-10-12T10:00:00Z"),
-        endedAt: new Date("2026-10-12T11:00:00Z"),
+        endedAt: new Date("2026-10-12T11:00:00.123Z"),
         spotId: SPOTS[0].id,
         sailId: SAILS[0].id,
         name: "Super session 1",
@@ -153,7 +153,7 @@ describe("Module: sessions", () => {
       );
       assert.strictEqual(
         session.data.endedAt.toISOString(),
-        "2026-10-12T11:00:00.000Z",
+        "2026-10-12T11:00:00.123Z",
       );
       assert.strictEqual(session.data.notes, null);
       assert.strictEqual(session.data.rating, 10);

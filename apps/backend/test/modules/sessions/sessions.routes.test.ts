@@ -649,7 +649,7 @@ describe("Module: sessions", () => {
           }
         });
 
-        test("validates date for not being in the future", async (t) => {
+        test("validates dates for not being in the future", async (t) => {
           const app = await build(t, {
             sessionsRepository: fakeSessionsRepository,
           });
@@ -658,12 +658,43 @@ describe("Module: sessions", () => {
           tomorrow.setDate(tomorrow.getDate() + 1);
           const tomorrowString = tomorrow.toISOString().split("T")[0];
 
-          const res = await app.inject({
+          const validDate = new Date();
+          validDate.setDate(validDate.getDate() - 1);
+          const validDateString = validDate.toISOString().split("T")[0];
+
+          const resStartedAt = await app.inject({
             method: "POST",
             url: "/sessions",
             payload: {
               name: "Some session",
               startedAt: `${tomorrowString}T10:00:00Z`,
+              endedAt: `${validDateString}T11:00:00Z`,
+              rating: 5,
+              notes: null,
+              spot: {
+                action: "reference",
+                id: "e237d317-f452-422e-bf92-aebcdf375cca",
+              },
+              sail: {
+                action: "reference",
+                id: "abd9a487-8f93-4fc0-90f3-f4f7eb266c08",
+              },
+            },
+          });
+
+          assert.equal(resStartedAt.statusCode, 400);
+          assert.equal(JSON.parse(resStartedAt.payload).error, "Bad Request");
+          assert.equal(
+            JSON.parse(resStartedAt.payload).details.issues[0].message,
+            "Session start cannot be in the future",
+          );
+
+          const resEndedAt = await app.inject({
+            method: "POST",
+            url: "/sessions",
+            payload: {
+              name: "Some session",
+              startedAt: `${validDateString}T10:00:00Z`,
               endedAt: `${tomorrowString}T11:00:00Z`,
               rating: 5,
               notes: null,
@@ -678,11 +709,41 @@ describe("Module: sessions", () => {
             },
           });
 
-          assert.equal(res.statusCode, 400);
-          assert.equal(JSON.parse(res.payload).error, "Bad Request");
+          assert.equal(resEndedAt.statusCode, 400);
+          assert.equal(JSON.parse(resEndedAt.payload).error, "Bad Request");
           assert.equal(
-            JSON.parse(res.payload).details.issues[0].message,
-            "Session date cannot be in the future",
+            JSON.parse(resEndedAt.payload).details.issues[0].message,
+            "Session end cannot be in the future",
+          );
+
+          const resStartAfterEnd = await app.inject({
+            method: "POST",
+            url: "/sessions",
+            payload: {
+              name: "Some session",
+              startedAt: `${validDateString}T10:00:00Z`,
+              endedAt: `${validDateString}T09:00:00Z`,
+              rating: 5,
+              notes: null,
+              spot: {
+                action: "reference",
+                id: "e237d317-f452-422e-bf92-aebcdf375cca",
+              },
+              sail: {
+                action: "reference",
+                id: "abd9a487-8f93-4fc0-90f3-f4f7eb266c08",
+              },
+            },
+          });
+
+          assert.equal(resStartAfterEnd.statusCode, 400);
+          assert.equal(
+            JSON.parse(resStartAfterEnd.payload).error,
+            "Bad Request",
+          );
+          assert.equal(
+            JSON.parse(resStartAfterEnd.payload).details.issues[0].message,
+            "startedAt must be before endedAt",
           );
         });
       });
