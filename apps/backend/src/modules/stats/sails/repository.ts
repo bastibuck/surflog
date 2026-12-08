@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type z from "zod";
 
@@ -32,16 +32,10 @@ const createSailsStatsRepository = (db: FastifyInstance["db"]) => {
               .where(
                 and(
                   filters.from
-                    ? gte(
-                        sessionsTable.startedAt,
-                        new Date(filters.from + "T00:00:00Z"),
-                      )
+                    ? sql`${sessionsTable.startedAt} >= (${filters.from}::date::timestamp AT TIME ZONE 'UTC')`
                     : undefined,
                   filters.to
-                    ? lte(
-                        sessionsTable.startedAt,
-                        new Date(filters.to + "T23:59:59Z"),
-                      )
+                    ? sql`${sessionsTable.startedAt} < ((${filters.to}::date + 1)::timestamp AT TIME ZONE 'UTC')`
                     : undefined,
                 ),
               )
@@ -82,16 +76,10 @@ const createSailsStatsRepository = (db: FastifyInstance["db"]) => {
               .where(
                 and(
                   filters.from
-                    ? gte(
-                        sessionsTable.startedAt,
-                        new Date(filters.from + "T00:00:00Z"),
-                      )
+                    ? sql`${sessionsTable.startedAt} >= (${filters.from}::date::timestamp AT TIME ZONE 'UTC')`
                     : undefined,
                   filters.to
-                    ? lte(
-                        sessionsTable.startedAt,
-                        new Date(filters.to + "T23:59:59Z"),
-                      )
+                    ? sql`${sessionsTable.startedAt} < ((${filters.to}::date + 1)::timestamp AT TIME ZONE 'UTC')`
                     : undefined,
                 ),
               )
