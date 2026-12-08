@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, sql } from "drizzle-orm";
+import { asc, count, desc, eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type z from "zod";
 
@@ -7,7 +7,10 @@ import {
   GetMostUsedSailsFiltersSchema,
 } from "@surflog/shared/api-schema/stats/StatsSchema";
 
-import { withDatabaseResult } from "../../../lib/database.ts";
+import {
+  filterSessionsByDateRange,
+  withDatabaseResult,
+} from "../../../lib/database.ts";
 import type { Repository } from "../../../lib/types/Repository.ts";
 import { brandsTable } from "../../gear/models/Brand.model.ts";
 import { sailsTable } from "../../gear/models/Sail.model.ts";
@@ -29,16 +32,7 @@ const createSailsStatsRepository = (db: FastifyInstance["db"]) => {
                 count: count(sessionsTable.sailId).as("count"),
               })
               .from(sessionsTable)
-              .where(
-                and(
-                  filters.from
-                    ? sql`${sessionsTable.startedAt} >= (${filters.from}::date::timestamp AT TIME ZONE 'UTC')`
-                    : undefined,
-                  filters.to
-                    ? sql`${sessionsTable.startedAt} < ((${filters.to}::date + 1)::timestamp AT TIME ZONE 'UTC')`
-                    : undefined,
-                ),
-              )
+              .where(filterSessionsByDateRange(filters))
               .groupBy(sessionsTable.sailId),
           );
 
@@ -73,16 +67,7 @@ const createSailsStatsRepository = (db: FastifyInstance["db"]) => {
                 sessionCount: count(sessionsTable.id).as("session_count"),
               })
               .from(sessionsTable)
-              .where(
-                and(
-                  filters.from
-                    ? sql`${sessionsTable.startedAt} >= (${filters.from}::date::timestamp AT TIME ZONE 'UTC')`
-                    : undefined,
-                  filters.to
-                    ? sql`${sessionsTable.startedAt} < ((${filters.to}::date + 1)::timestamp AT TIME ZONE 'UTC')`
-                    : undefined,
-                ),
-              )
+              .where(filterSessionsByDateRange(filters))
               .groupBy(sessionsTable.sailId),
           );
 
